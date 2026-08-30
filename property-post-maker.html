@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property Post Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12151C; --ink-2:#1c212b; --paper:#f4efe4; --paper-tint:#eee7d6;
+    --brass:#c9a227; --brass-deep:#9c7a1b; --brick:#a5472b; --slate:#5b6472;
+    --line: rgba(244,239,228,.12);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh; background:var(--ink); color:var(--paper);
+    font-family:'Inter',sans-serif;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:36px 24px 64px;}
+  header.top{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:28px;border-bottom:1px solid var(--line);padding-bottom:22px;}
+  h1{font-family:'Bebas Neue',sans-serif;letter-spacing:.03em;font-size:44px;margin:0;color:var(--brass);}
+  header.top p{margin:6px 0 0;color:#9aa1ad;font-size:14.5px;max-width:520px;}
+  .badge{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;color:#9aa1ad;border:1px solid var(--line);padding:6px 12px;border-radius:20px;white-space:nowrap;}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;}
+  @media (max-width:920px){.grid{grid-template-columns:1fr;}}
+
+  .panel{background:var(--paper);color:var(--ink);border-radius:18px;padding:26px 26px 30px;}
+  .panel h2{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.03em;margin:0 0 4px;}
+  .panel .sub{font-size:13px;color:var(--slate);margin:0 0 20px;}
+  label{display:block;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);margin:16px 0 6px;}
+  label:first-of-type{margin-top:0;}
+  input, textarea{
+    width:100%; border:1.5px solid rgba(18,21,28,.18); background:#fff; color:var(--ink);
+    padding:11px 13px; border-radius:9px; font-family:'Inter',sans-serif; font-size:14.5px; outline:none;
+  }
+  input:focus, textarea:focus{border-color:var(--brass); box-shadow:0 0 0 3px rgba(201,162,39,.18);}
+  textarea{resize:vertical;min-height:44px;}
+  .field-hint{font-size:11.5px;color:#8a92a0;margin-top:4px;}
+
+  details.setup{margin-top:22px;border-top:1px dashed rgba(18,21,28,.18);padding-top:16px;}
+  details.setup > summary{cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--brick);list-style:none;display:flex;align-items:center;gap:8px;}
+  details.setup > summary::-webkit-details-marker{display:none;}
+  details.setup > summary::before{content:"⚙";font-size:14px;}
+  .setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;}
+  @media (max-width:520px){.setup-grid{grid-template-columns:1fr;}}
+  .setup-note{font-size:12px;color:var(--slate);background:var(--paper-tint);border-radius:8px;padding:10px 12px;margin-top:14px;}
+
+  .actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;}
+  button{
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px; letter-spacing:.05em; text-transform:uppercase;
+    border:none; border-radius:9px; padding:13px 18px; cursor:pointer; transition:transform .12s ease, opacity .12s ease;
+  }
+  button:active{transform:translateY(1px);}
+  .btn-primary{background:var(--ink);color:var(--brass);}
+  .btn-primary:hover{opacity:.88;}
+  .btn-secondary{background:transparent;color:var(--ink);border:1.5px solid rgba(18,21,28,.25);}
+  .btn-secondary:hover{background:rgba(18,21,28,.06);}
+  .toast{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--brass);margin-top:10px;min-height:16px;}
+
+  .preview-panel{background:var(--ink-2);border-radius:18px;padding:26px;display:flex;flex-direction:column;align-items:center;position:sticky;top:24px;}
+  .preview-panel .sub{font-size:12.5px;color:#9aa1ad;font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;margin:0 0 16px;align-self:flex-start;}
+  canvas#card{width:100%;max-width:420px;height:auto;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.45);}
+
+  footer.credit{margin-top:40px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5b6472;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>PROPERTY POST MAKER</h1>
+      <p>Fill 4 fields, get a ready-to-share property post — logo and contact added automatically.</p>
+    </div>
+    <div class="badge">NO DESIGN SKILLS NEEDED</div>
+  </header>
+
+  <div class="grid">
+    <!-- FORM -->
+    <div class="panel">
+      <h2>1. Listing details</h2>
+      <p class="sub">These are the only 4 fields you fill per post.</p>
+
+      <label for="ptype">Property &amp; type</label>
+      <input id="ptype" type="text" value="4 BHK Luxury Villa, Ansal Golf City" maxlength="70">
+
+      <label for="location">Location</label>
+      <input id="location" type="text" value="Sushant Golf City, Lucknow" maxlength="60">
+
+      <label for="price">Price</label>
+      <input id="price" type="text" value="₹2.5 Cr onwards" maxlength="30">
+
+      <label for="highlights">Highlights</label>
+      <textarea id="highlights" maxlength="120">3000 sq.ft · Corner plot · Ready to move</textarea>
+      <div class="field-hint">Separate with · or commas — each becomes its own tag.</div>
+
+      <details class="setup">
+        <summary>Brand setup (one-time — auto-added to every post)</summary>
+        <div class="setup-grid">
+          <div>
+            <label for="brand">Your name / agency</label>
+            <input id="brand" type="text" value="Ayush" maxlength="26">
+          </div>
+          <div>
+            <label for="tagline">Tagline / role</label>
+            <input id="tagline" type="text" value="Property Consultant" maxlength="30">
+          </div>
+          <div>
+            <label for="phone">Phone</label>
+            <input id="phone" type="text" value="+91 98XXX XXXXX" maxlength="20">
+          </div>
+          <div>
+            <label for="email">Email / website</label>
+            <input id="email" type="text" value="ayush@example.com" maxlength="32">
+          </div>
+        </div>
+        <div class="setup-note">Set this once per session — every post after that auto-includes your logo mark and contact line without retyping.</div>
+      </details>
+
+      <div class="actions">
+        <button class="btn-primary" id="downloadBtn">⬇ Download PNG</button>
+        <button class="btn-secondary" id="copyBtn">Copy image</button>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="preview-panel">
+      <p class="sub">Live preview</p>
+      <canvas id="card" width="1080" height="1350"></canvas>
+    </div>
+  </div>
+
+  <footer class="credit">Built with Claude · Property Post Maker</footer>
+</div>
+
+<script>
+const PALETTE = {
+  ink: '#12151C', inkSoft: '#5b6472', paper: '#f4efe4', paperTint: '#eee7d6',
+  brass: '#c9a227', brassDeep: '#9c7a1b', brick: '#a5472b'
+};
+const W = 1080, H = 1350;
+const canvas = document.getElementById('card');
+const ctx = canvas.getContext('2d');
+
+const els = {
+  ptype: document.getElementById('ptype'),
+  location: document.getElementById('location'),
+  price: document.getElementById('price'),
+  highlights: document.getElementById('highlights'),
+  brand: document.getElementById('brand'),
+  tagline: document.getElementById('tagline'),
+  phone: document.getElementById('phone'),
+  email: document.getElementById('email'),
+};
+Object.values(els).forEach(el => el.addEventListener('input', () => draw()));
+
+// stable per-session reference code, generated automatically (no typing)
+const REF = 'PPM-' + Math.floor(1000 + Math.random() * 9000);
+
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function pin(c, cx, cy, size, color) {
+  const r = size * 0.42;
+  c.fillStyle = color;
+  c.beginPath();
+  c.ellipse(cx, cy - r * 0.3, r, r, 0, 0, Math.PI * 2);
+  c.fill();
+  c.beginPath();
+  c.moveTo(cx - r * 0.55, cy + r * 0.15);
+  c.lineTo(cx + r * 0.55, cy + r * 0.15);
+  c.lineTo(cx, cy + r * 1.5);
+  c.closePath();
+  c.fill();
+  c.fillStyle = PALETTE.paper;
+  c.beginPath();
+  c.ellipse(cx, cy - r * 0.65, r * 0.35, r * 0.35, 0, 0, Math.PI * 2);
+  c.fill();
+}
+
+function drawTracked(c, text, x, y, tracking, color, font) {
+  c.font = font; c.fillStyle = color; c.textBaseline = 'alphabetic';
+  let cx = x;
+  for (const ch of text) { c.fillText(ch, cx, y); cx += c.measureText(ch).width + tracking; }
+  return cx - tracking;
+}
+function trackedWidth(c, text, tracking, font) {
+  c.font = font;
+  let w = 0;
+  for (const ch of text) w += c.measureText(ch).width + tracking;
+  return w - tracking;
+}
+
+function fitLines(c, text, family, maxWidth, maxLines, startSize, minSize) {
+  for (let size = startSize; size >= minSize; size -= 4) {
+    c.font = `${size}px ${family}`;
+    const words = text.split(' ');
+    const lines = []; let cur = '';
+    for (const w of words) {
+      const trial = (cur + ' ' + w).trim();
+      if (c.measureText(trial).width <= maxWidth) { cur = trial; }
+      else { if (cur) lines.push(cur); cur = w; if (lines.length >= maxLines) break; }
+    }
+    if (cur) lines.push(cur);
+    if (lines.length <= maxLines && lines.every(l => c.measureText(l).width <= maxWidth)) {
+      return { size, lines };
+    }
+  }
+  c.font = `${minSize}px ${family}`;
+  return { size: minSize, lines: text.split(' ').slice(0, maxLines) };
+}
+
+function draw() {
+  const data = {
+    ptype: els.ptype.value || 'Property title',
+    location: els.location.value || 'Location',
+    price: els.price.value || 'Price on request',
+    highlights: els.highlights.value || '',
+    brand: els.brand.value || 'Your Name',
+    tagline: els.tagline.value || 'Real Estate',
+    phone: els.phone.value || '',
+    email: els.email.value || '',
+  };
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = PALETTE.ink;
+  ctx.fillRect(0, 0, W, H);
+
+  // corner brackets
+  const bl = 34, bw = 5;
+  ctx.strokeStyle = PALETTE.brass; ctx.lineWidth = bw; ctx.lineCap = 'square';
+  [[24,24,1,1],[W-24,24,-1,1],[24,H-24,1,-1],[W-24,H-24,-1,-1]].forEach(([cx,cy,dx,dy])=>{
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+bl*dx,cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx,cy+bl*dy); ctx.stroke();
+  });
+
+  // card clip
+  const cardBox = [40, 40, W - 80, H - 80];
+  const paperBottom = H - 40 - 190;
+  ctx.save();
+  roundRect(ctx, cardBox[0], cardBox[1], cardBox[2], cardBox[3], 26);
+  ctx.clip();
+  ctx.fillStyle = PALETTE.paper;
+  ctx.fillRect(40, 40, W - 80, paperBottom - 40);
+  ctx.fillStyle = PALETTE.ink;
+  ctx.fillRect(40, paperBottom, W - 80, (H - 40) - paperBottom);
+
+  // blueprint grid on paper area
+  ctx.strokeStyle = 'rgba(18,21,28,0.06)'; ctx.lineWidth = 1;
+  for (let gx = 40; gx < W - 40; gx += 42) { ctx.beginPath(); ctx.moveTo(gx, 40); ctx.lineTo(gx, paperBottom); ctx.stroke(); }
+  for (let gy = 40; gy < paperBottom; gy += 42) { ctx.beginPath(); ctx.moveTo(40, gy); ctx.lineTo(W - 40, gy); ctx.stroke(); }
+  ctx.restore();
+
+  const padL = 104, padR = 976;
+  const initials = (data.brand.match(/\S+/g) || ['P','P']).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+  // header
+  roundRect(ctx, padL, 96, 64, 64, 14); ctx.fillStyle = PALETTE.ink; ctx.fill();
+  ctx.font = '600 24px Inter'; ctx.fillStyle = PALETTE.brass; ctx.textAlign = 'center';
+  ctx.fillText(initials, padL + 32, 136);
+  ctx.textAlign = 'left';
+  ctx.font = '600 25px Inter'; ctx.fillStyle = PALETTE.ink; ctx.fillText(data.brand, padL + 80, 122);
+  ctx.font = '500 15px "IBM Plex Mono"'; ctx.fillStyle = PALETTE.inkSoft; ctx.fillText(data.tagline.toUpperCase(), padL + 80, 148);
+
+  const refText = 'REF ' + REF;
+  ctx.font = '500 15px "IBM Plex Mono"';
+  const refW = ctx.measureText(refText).width;
+  ctx.fillStyle = PALETTE.inkSoft; ctx.fillText(refText, padR - refW, 116);
+
+  ctx.strokeStyle = 'rgba(18,21,28,0.15)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(padL, 186); ctx.lineTo(padR, 186); ctx.stroke();
+
+  // eyebrow tag
+  const tagFont = '600 17px "IBM Plex Mono"';
+  const tagW = trackedWidth(ctx, 'FOR SALE', 3, tagFont) + 34;
+  roundRect(ctx, padL, 230, tagW, 42, 21); ctx.fillStyle = PALETTE.brick; ctx.fill();
+  drawTracked(ctx, 'FOR SALE', padL + 17, 257, 3, PALETTE.paper, tagFont);
+
+  // title
+  const { size: titleSize, lines: titleLines } = fitLines(ctx, data.ptype.toUpperCase(), 'Bebas Neue', padR - padL, 2, 96, 48);
+  let ty = 322;
+  ctx.font = `${titleSize}px "Bebas Neue"`; ctx.fillStyle = PALETTE.ink;
+  const lineH = titleSize * 1.02;
+  titleLines.forEach(l => { ctx.fillText(l, padL, ty); ty += lineH; });
+  ty += 14;
+
+  // location
+  pin(ctx, padL + 12, ty + 6, 24, PALETTE.brick);
+  ctx.font = '500 21px "IBM Plex Mono"'; ctx.fillStyle = PALETTE.inkSoft;
+  ctx.fillText(data.location.toUpperCase(), padL + 34, ty + 12);
+  ty += 56;
+
+  // price stamp (rotated)
+  const stampW = 380, stampH = 176;
+  const stampCX = padR - stampW / 2 + 30;
+  const stampCY = ty + stampH / 2 - 10;
+  ctx.save();
+  ctx.translate(stampCX, stampCY);
+  ctx.rotate(-4 * Math.PI / 180);
+  roundRect(ctx, -stampW / 2, -stampH / 2, stampW, stampH, 18);
+  ctx.fillStyle = PALETTE.brass; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = PALETTE.brassDeep; ctx.stroke();
+  const { size: pSize, lines: pLines } = fitLines(ctx, data.price, 'Bebas Neue', stampW - 56, 2, 76, 34);
+  ctx.font = `${pSize}px "Bebas Neue"`; ctx.fillStyle = PALETTE.ink; ctx.textAlign = 'center';
+  let py = -((pSize * pLines.length) / 2) + pSize * 0.78;
+  pLines.forEach(l => { ctx.fillText(l, 0, py); py += pSize; });
+  ctx.textAlign = 'left';
+  ctx.restore();
+  const stampBottom = ty + stampH + 8;
+
+  // highlight chips
+  const items = data.highlights.split(/[·•|,]/).map(s => s.trim()).filter(Boolean);
+  const chipFont = '500 18px "IBM Plex Mono"';
+  let cx = padL, cy = stampBottom + 30;
+  const chipH = 46;
+  ctx.font = chipFont;
+  items.forEach(item => {
+    const label = item.toUpperCase();
+    const tw = ctx.measureText(label).width + 34;
+    if (cx + tw > padR) { cx = padL; cy += chipH + 14; }
+    roundRect(ctx, cx, cy, tw, chipH, 23);
+    ctx.fillStyle = PALETTE.paperTint; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(18,21,28,0.35)'; ctx.stroke();
+    ctx.fillStyle = PALETTE.ink; ctx.fillText(label, cx + 17, cy + 30);
+    cx += tw + 14;
+  });
+
+  // CTA rule
+  const ctaY = cy + chipH + 60;
+  ctx.strokeStyle = PALETTE.brass; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(padL, ctaY); ctx.lineTo(padL + 90, ctaY); ctx.stroke();
+  drawTracked(ctx, 'SCHEDULE A SITE VISIT', padL, ctaY + 34, 2, PALETTE.ink, '600 21px "IBM Plex Mono"');
+  ctx.font = '500 15px "IBM Plex Mono"'; ctx.fillStyle = PALETTE.inkSoft;
+  ctx.fillText('Call or WhatsApp to book a slot', padL, ctaY + 62);
+
+  // footer band
+  const fy = paperBottom;
+  roundRect(ctx, padL, fy + 47, 48, 48, 12); ctx.fillStyle = PALETTE.brass; ctx.fill();
+  ctx.font = '600 19px Inter'; ctx.fillStyle = PALETTE.ink; ctx.textAlign = 'center';
+  ctx.fillText(initials, padL + 24, fy + 77); ctx.textAlign = 'left';
+
+  ctx.font = '600 23px Inter'; ctx.fillStyle = PALETTE.paper; ctx.fillText(data.brand, padL + 66, fy + 68);
+  ctx.font = '500 14px "IBM Plex Mono"'; ctx.fillStyle = '#b9bec7'; ctx.fillText(data.tagline, padL + 66, fy + 92);
+
+  ctx.strokeStyle = 'rgba(201,162,39,0.5)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(padL + 470, fy + 40); ctx.lineTo(padL + 470, fy + 150); ctx.stroke();
+
+  const cxr = padL + 500;
+  ctx.font = '600 13px "IBM Plex Mono"'; ctx.fillStyle = PALETTE.brass;
+  ctx.fillText('CALL', cxr, fy + 52);
+  ctx.font = '600 21px Inter'; ctx.fillStyle = PALETTE.paper;
+  ctx.fillText(data.phone, cxr, fy + 82);
+  ctx.font = '600 13px "IBM Plex Mono"'; ctx.fillStyle = PALETTE.brass;
+  ctx.fillText('EMAIL', cxr, fy + 118);
+  ctx.font = '600 21px Inter'; ctx.fillStyle = PALETTE.paper;
+  ctx.fillText(data.email, cxr, fy + 148);
+}
+
+function toastMsg(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  setTimeout(() => { if (t.textContent === msg) t.textContent = ''; }, 2500);
+}
+
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const slug = (els.ptype.value || 'property-post').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  const a = document.createElement('a');
+  a.download = `${slug || 'property-post'}.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+  toastMsg('Downloaded ✓');
+});
+
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  try {
+    if (!navigator.clipboard || !window.ClipboardItem) throw new Error('unsupported');
+    canvas.toBlob(async (blob) => {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      toastMsg('Copied to clipboard ✓');
+    });
+  } catch (e) {
+    toastMsg('Copy not supported here — use Download instead.');
+  }
+});
+
+// Load fonts, then render (so canvas text uses correct fonts on first paint)
+if (document.fonts && document.fonts.ready) {
+  Promise.all([
+    document.fonts.load('96px "Bebas Neue"'),
+    document.fonts.load('600 24px Inter'),
+    document.fonts.load('500 18px "IBM Plex Mono"'),
+    document.fonts.load('600 18px "IBM Plex Mono"'),
+  ]).then(draw).catch(draw);
+  document.fonts.ready.then(draw);
+} else {
+  draw();
+}
+draw();
+</script>
+</body>
+</html>
